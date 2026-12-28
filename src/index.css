@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-cream: #fbf8f3;
+  --color-paper: #fffdf9;
+  --color-sand: #f3ede2;
+  --color-oat: #e6ddd0;
+  --color-taupe: #b9ada0;
+  --color-ink: #3e3731;
+  --color-ink-soft: #6f655b;
+  --color-ink-muted: #9a8f84;
+
+  --color-sage: #dfe8dc;
+  --color-sage-deep: #627a5d;
+  --color-blush: #f4e1de;
+  --color-blush-deep: #9e6b64;
+  --color-butter: #f7edcc;
+  --color-mist: #dfe8ef;
+  --color-lavender: #ebe4f2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle horizontal scrollbar for compact sticky nav on narrow viewports */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
