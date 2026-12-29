@@ -1,18 +1,41 @@
-import { useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
 import { SaveBadge } from '../../components/PageShell'
-import { createId, usePlannerStorage } from '../../hooks/usePlannerStorage'
+import {
+  addHabitToCentralList,
+  deleteHabitFromCentralList,
+  readHabitsList,
+  readMonthHabitsData,
+  renameHabitInCentralList,
+  toggleMonthHabitDay,
+} from '../../../habits/utils/habitsStorage'
 
 export default function MonthHabitsTab() {
   const { month } = useOutletContext()
-  const [habits, setHabits, { saveState }] = usePlannerStorage(`${month.slug}-habits`, [])
+  const [habitsList, setHabitsList] = useState(() => readHabitsList())
+  const [monthData, setMonthData] = useState(() => readMonthHabitsData(month.slug))
   const [draftName, setDraftName] = useState('')
+  const [saveState, setSaveState] = useState('saved')
 
-  const list = Array.isArray(habits) ? habits : []
+  // Refresh whenever month changes, tab refocuses, or localStorage updates
+  useEffect(() => {
+    const sync = () => {
+      setHabitsList(readHabitsList())
+      setMonthData(readMonthHabitsData(month.slug))
+      setSaveState('saved')
+    }
+    sync()
+    window.addEventListener('storage', sync)
+    window.addEventListener('focus', sync)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('focus', sync)
+    }
+  }, [month.slug])
 
-  const totalSlots = list.length * month.daysCount
-  const totalDone = list.reduce(
-    (sum, habit) => sum + month.days.filter((d) => habit.days?.[d.date]).length,
+  const totalSlots = habitsList.length * month.daysCount
+  const totalDone = habitsList.reduce(
+    (sum, habit) => sum + month.days.filter((d) => Boolean(monthData[habit.id]?.[d.date])).length,
     0,
   )
   const overallPct = totalSlots === 0 ? 0 : Math.round((totalDone / totalSlots) * 100)
@@ -21,46 +44,24 @@ export default function MonthHabitsTab() {
     e.preventDefault()
     const trimmed = draftName.trim()
     if (!trimmed) return
-    setHabits(
-      (prev) => {
-        const base = Array.isArray(prev) ? prev : []
-        return [...base, { id: createId(), name: trimmed, days: {} }]
-      },
-      { immediate: true },
-    )
+    setHabitsList(addHabitToCentralList(trimmed))
     setDraftName('')
+    setSaveState('saved')
   }
 
   const handleRename = (habitId, name) => {
-    setHabits((prev) =>
-      (Array.isArray(prev) ? prev : []).map((habit) =>
-        habit.id === habitId ? { ...habit, name } : habit,
-      ),
-    )
+    setHabitsList(renameHabitInCentralList(habitId, name))
+    setSaveState('saved')
   }
 
   const handleToggleDay = (habitId, dateISO) => {
-    setHabits(
-      (prev) =>
-        (Array.isArray(prev) ? prev : []).map((habit) => {
-          if (habit.id !== habitId) return habit
-          const nextDays = { ...(habit.days ?? {}) }
-          if (nextDays[dateISO]) {
-            delete nextDays[dateISO]
-          } else {
-            nextDays[dateISO] = true
-          }
-          return { ...habit, days: nextDays }
-        }),
-      { immediate: true },
-    )
+    setMonthData(toggleMonthHabitDay(month.slug, habitId, dateISO))
+    setSaveState('saved')
   }
 
   const handleRemoveHabit = (habitId) => {
-    setHabits(
-      (prev) => (Array.isArray(prev) ? prev : []).filter((habit) => habit.id !== habitId),
-      { immediate: true },
-    )
+    setHabitsList(deleteHabitFromCentralList(habitId))
+    setSaveState('saved')
   }
 
   return (
@@ -71,7 +72,10 @@ export default function MonthHabitsTab() {
             {month.name} habit tracker
           </h2>
           <p className="text-xs text-ink-soft">
-            Track daily habits across all {month.daysCount} days of {month.name}. Click any cell to toggle completion.
+            Shared habit list synced across all 12 months and{' '}
+            <Link to="/habits" className="font-medium text-sage-deep hover:underline">
+              Habit Tracker 2027 →
+            </Link>
           </p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -88,7 +92,7 @@ export default function MonthHabitsTab() {
             type="text"
             value={draftName}
             onChange={(e) => setDraftName(e.target.value)}
-            placeholder="Add a custom habit (e.g. Morning walk, Journal, Stretch)…"
+            placeholder="Add a shared habit (syncs across all 12 months)…"
             aria-label="New habit name"
             className="min-w-0 flex-1 rounded-2xl border border-oat/80 bg-cream px-4 py-2 text-xs text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-taupe focus:bg-paper"
           />
@@ -129,18 +133,18 @@ export default function MonthHabitsTab() {
               </tr>
             </thead>
             <tbody>
-              {list.length === 0 ? (
+              {habitsList.length === 0 ? (
                 <tr>
                   <td
                     colSpan={month.daysCount + 2}
                     className="rounded-2xl border border-dashed border-oat bg-cream/60 px-4 py-10 text-center text-xs italic text-ink-muted"
                   >
-                    No habits added for {month.name} yet. Add your first habit above to start tracking.
+                    No habits created yet. Add your first habit above — it will automatically appear in every month and in Habit Tracker 2027.
                   </td>
                 </tr>
               ) : (
-                list.map((habit) => {
-                  const rowDone = month.days.filter((d) => habit.days?.[d.date]).length
+                habitsList.map((habit) => {
+                  const rowDone = month.days.filter((d) => Boolean(monthData[habit.id]?.[d.date])).length
                   return (
                     <tr key={habit.id} className="group">
                       <td className="sticky left-0 z-10 rounded-l-2xl border-y border-l border-oat/70 bg-cream/95 py-1.5 pr-1.5 pl-2.5">
@@ -157,6 +161,7 @@ export default function MonthHabitsTab() {
                             type="button"
                             onClick={() => handleRemoveHabit(habit.id)}
                             aria-label={`Delete habit ${habit.name || 'row'}`}
+                            title="Removes habit from all months"
                             className="shrink-0 rounded-full px-1.5 py-0.5 text-sm leading-none text-ink-muted opacity-60 transition hover:bg-blush/60 hover:text-blush-deep hover:opacity-100"
                           >
                             ×
@@ -165,7 +170,7 @@ export default function MonthHabitsTab() {
                       </td>
 
                       {month.days.map((d) => {
-                        const checked = Boolean(habit.days?.[d.date])
+                        const checked = Boolean(monthData[habit.id]?.[d.date])
                         const isWeekend = d.dayShort === 'Sat' || d.dayShort === 'Sun'
                         return (
                           <td
@@ -206,7 +211,9 @@ export default function MonthHabitsTab() {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-oat/50 pt-3 text-[11px] text-ink-muted">
-          <span>Scroll horizontally to view all {month.daysCount} days on smaller screens.</span>
+          <span>
+            Habit names are shared in <code className="rounded bg-sand px-1 text-[10px]">dashboard-habits-list</code>; checkmarks save per month.
+          </span>
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-3 w-3 rounded-full border border-oat bg-paper" />

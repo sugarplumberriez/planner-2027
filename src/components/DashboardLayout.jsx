@@ -144,32 +144,36 @@ export default function DashboardLayout() {
             )
           })}
 
-          <p className="px-2 pt-5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-ink-muted">
-            More modules
-          </p>
-          {DASHBOARD_MODULES.filter((m) => m.status === 'coming-soon').map((mod) => {
-            const active = isActiveModule(mod)
-            return (
-              <Link
-                key={mod.id}
-                to={mod.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-[13px] transition ${
-                  active
-                    ? 'bg-sand font-medium text-ink'
-                    : 'text-ink-muted hover:bg-sand/50 hover:text-ink-soft'
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <ModuleIcon name={mod.icon} className="h-4 w-4 shrink-0 opacity-75" />
-                  <span className="whitespace-nowrap">{mod.name}</span>
-                </span>
-                <span className="shrink-0 rounded-full border border-oat/80 bg-cream px-2 py-0.5 text-[9px] font-medium tracking-wide text-ink-muted whitespace-nowrap">
-                  Coming soon
-                </span>
-              </Link>
-            )
-          })}
+          {DASHBOARD_MODULES.some((m) => m.status === 'coming-soon') && (
+            <>
+              <p className="px-2 pt-5 pb-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+                More modules
+              </p>
+              {DASHBOARD_MODULES.filter((m) => m.status === 'coming-soon').map((mod) => {
+                const active = isActiveModule(mod)
+                return (
+                  <Link
+                    key={mod.id}
+                    to={mod.path}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-[13px] transition ${
+                      active
+                        ? 'bg-sand font-medium text-ink'
+                        : 'text-ink-muted hover:bg-sand/50 hover:text-ink-soft'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <ModuleIcon name={mod.icon} className="h-4 w-4 shrink-0 opacity-75" />
+                      <span className="whitespace-nowrap">{mod.name}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full border border-oat/80 bg-cream px-2 py-0.5 text-[9px] font-medium tracking-wide text-ink-muted whitespace-nowrap">
+                      Coming soon
+                    </span>
+                  </Link>
+                )
+              })}
+            </>
+          )}
         </nav>
 
         <div className="mt-6 rounded-2xl border border-oat/70 bg-cream/80 p-3.5 text-[11px] leading-relaxed text-ink-muted">

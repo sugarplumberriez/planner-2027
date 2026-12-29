@@ -4,6 +4,10 @@ import DashboardLayout from './components/DashboardLayout'
 import OverviewPage from './pages/OverviewPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import PlannerRoutes from './modules/planner/PlannerRoutes'
+import HabitsPage from './modules/habits/HabitsPage'
+import KanbanPage from './modules/kanban/KanbanPage'
+import ReadingPage from './modules/reading/ReadingPage'
+import ExpensesPage from './modules/expenses/ExpensesPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -20,6 +24,10 @@ export default function App() {
       <Routes>
         <Route element={<DashboardLayout />}>
           <Route index element={<OverviewPage />} />
+          <Route path="habits" element={<HabitsPage />} />
+          <Route path="kanban" element={<KanbanPage />} />
+          <Route path="reading" element={<ReadingPage />} />
+          <Route path="expenses" element={<ExpensesPage />} />
           <Route path="planner/*" element={<PlannerRoutes />} />
           <Route path="modules/:slug" element={<ComingSoonPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

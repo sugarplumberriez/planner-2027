@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import PageShell, { SaveBadge } from '../components/PageShell'
 import { DAYS_2027, MONTHS_2027 } from '../data/calendar2027'
 import { usePlannerStorage } from '../hooks/usePlannerStorage'
@@ -41,7 +42,17 @@ export default function HabitPage() {
       subtitle="Focus on one meaningful daily habit across all 365 days of 2027. Click any circle to toggle whether it was completed."
       badge={`${doneCount} / ${totalDays} days (${pct}%)`}
       accent="bg-sage/80"
-      headerRight={<SaveBadge state={saveState} />}
+      headerRight={
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/habits"
+            className="rounded-full border border-oat bg-sage/50 px-3.5 py-1.5 text-[11px] font-medium text-ink transition hover:bg-sage"
+          >
+            View all habits →
+          </Link>
+          <SaveBadge state={saveState} />
+        </div>
+      }
     >
       <div className="flex flex-col gap-4 rounded-3xl border border-oat/80 bg-paper p-5 shadow-[0_2px_16px_rgba(62,55,49,0.03)] sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <label htmlFor="annual-habit-name" className="min-w-0 flex-1 space-y-1.5">
